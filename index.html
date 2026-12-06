@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тебе пришло тайное письмо...</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+            color: #2d2d2d;
+        }
+
+        /* Плавающие сердечки на фоне */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 24px;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Контейнер */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+
+        /* Стартовый экран */
+        .intro-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 40px 28px;
+            border-radius: 24px;
+            box-shadow: 0 20px 45px rgba(180, 30, 70, 0.25);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .envelope-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .intro-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #d6336c;
+            margin-bottom: 10px;
+        }
+
+        .intro-subtitle {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .btn-open {
+            background: linear-gradient(135deg, #ff4b7d 0%, #ff758c 100%);
+            color: #fff;
+            border: none;
+            padding: 16px 36px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-open:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(255, 75, 125, 0.5);
+        }
+
+        .btn-open:active {
+            transform: scale(0.97);
+        }
+
+        /* Карточка самого письма */
+        .letter-card {
+            display: none;
+            background: #fffdf9;
+            padding: 36px 28px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            text-align: left;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            border: 2px solid #ffe3ec;
+        }
+
+        .letter-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-header {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #e64980;
+            font-weight: 700;
+            margin-bottom: 18px;
+            border-bottom: 1px dashed #ffc9c9;
+            padding-bottom: 12px;
+        }
+
+        .letter-text {
+            font-size: 18px;
+            line-height: 1.65;
+            color: #2b2b2b;
+            min-height: 160px;
+            white-space: pre-wrap;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background-color: #e64980;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .replay-wrap {
+            margin-top: 24px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .replay-wrap.show {
+            opacity: 1;
+        }
+
+        .btn-replay {
+            background: #f1f3f5;
+            color: #495057;
+            border: none;
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-replay:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <div class="container">
+        <!-- Начальный экран -->
+        <div class="intro-card" id="introCard">
+            <div class="envelope-icon">💌</div>
+            <h1 class="intro-title">У меня для тебя кое-что есть...</h1>
+            <p class="intro-subtitle">Я долго думал, как сказать тебе эти важные слова. Нажми на кнопку ниже, чтобы открыть письмо.</p>
+            <button class="btn-open" id="openBtn">Получить письмо</button>
+        </div>
+
+        <!-- Экран с письмом -->
+        <div class="letter-card" id="letterCard">
+            <div class="letter-header">От чистого сердца ❤️</div>
+            <div class="letter-text">
+                <span id="typedText"></span><span class="cursor" id="cursor"></span>
+            </div>
+            <div class="replay-wrap" id="replayWrap">
+                <button class="btn-replay" id="replayBtn">Прочитать ещё раз</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messageText = "Ты самая милая свинка Пеппа, и я, когда приду к тебе домой, буду спасать тебя от свинок, поэтому съем всё, что есть в твоём холодильнике!\n\nИ ты самая та крыса)\n\nКстати, твои липсинги — полное говно.\n\nМожешь спасибо не говорить за такие офигенные комплименты!\n\nТвой лд.\n\nP.S. Если что, это шутка) Заранее извини!";
+
+        const introCard = document.getElementById('introCard');
+        const letterCard = document.getElementById('letterCard');
+        const openBtn = document.getElementById('openBtn');
+        const replayBtn = document.getElementById('replayBtn');
+        const replayWrap = document.getElementById('replayWrap');
+        const typedText = document.getElementById('typedText');
+        const cursor = document.getElementById('cursor');
+
+        let typingTimer = null;
+
+        // Генерация летающих сердечек на фоне
+        function createHearts() {
+            const bg = document.getElementById('heartsBg');
+            const symbols = ['❤️', '💖', '💕', '✨'];
+            for (let i = 0; i < 18; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 16 + 16) + 'px';
+                heart.style.animationDuration = (Math.random() * 6 + 6) + 's';
+                heart.style.animationDelay = (Math.random() * 5) + 's';
+                bg.appendChild(heart);
+            }
+        }
+
+        // Эффект печатной машинки
+        function startTyping() {
+            clearInterval(typingTimer);
+            typedText.textContent = '';
+            replayWrap.classList.remove('show');
+            cursor.style.display = 'inline-block';
+
+            let index = 0;
+            typingTimer = setInterval(() => {
+                if (index < messageText.length) {
+                    typedText.textContent += messageText.charAt(index);
+                    index++;
+                } else {
+                    clearInterval(typingTimer);
+                    replayWrap.classList.add('show');
+                }
+            }, 55); // Скорость печати (мс на букву)
+        }
+
+        openBtn.addEventListener('click', () => {
+            introCard.style.opacity = '0';
+            introCard.style.transform = 'scale(0.95)';
+
+            setTimeout(() => {
+                introCard.style.display = 'none';
+                letterCard.style.display = 'block';
+
+                requestAnimationFrame(() => {
+                    letterCard.classList.add('visible');
+                });
+
+                setTimeout(startTyping, 400);
+            }, 450);
+        });
+
+        replayBtn.addEventListener('click', startTyping);
+
+        createHearts();
+    </script>
+</body>
+</html>
